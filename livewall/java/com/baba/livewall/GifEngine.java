@@ -443,7 +443,7 @@ public class GifEngine extends RenderEngine {
                 hintDrawn = true;
                 hintSub = sub;
                 EmptyHint.draw(holder, w, h, "动图壁纸", sub,
-                        "打开「留影」App 导入");
+                        "打开「流影」App 导入");
             }
             return;
         }
@@ -640,7 +640,7 @@ public class GifEngine extends RenderEngine {
         if (hintDrawn && sub.equals(hintSub)) return;
         hintDrawn = true;
         hintSub = sub;
-        EmptyHint.draw(holder, w, h, "动图壁纸", sub, "打开「留影」App 导入");
+        EmptyHint.draw(holder, w, h, "动图壁纸", sub, "打开「流影」App 导入");
     }
 
     /**

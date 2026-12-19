@@ -1385,7 +1385,7 @@ public class SettingsActivity extends Activity {
         try {
             startActivity(new Intent(WallpaperManager.ACTION_LIVE_WALLPAPER_CHOOSER));
         } catch (Throwable t) {
-            Toast.makeText(this, "请到 桌面长按 → 壁纸 → 动态壁纸 里选 留影",
+            Toast.makeText(this, "请到 桌面长按 → 壁纸 → 动态壁纸 里选 流影",
                     Toast.LENGTH_LONG).show();
         }
     }
@@ -6843,7 +6843,7 @@ public class SettingsActivity extends Activity {
      *   与其 clear 一遍再回头判断，不如一键直达系统壁纸页，用户选一张就换掉了。
      */
     private void openSystemWallpaperPicker() {
-        // 用户主动换回系统壁纸：归属标记失效，下次再设留影时重新走一次系统挂载
+        // 用户主动换回系统壁纸：归属标记失效，下次再设流影时重新走一次系统挂载
         MediaLibrary.clearSlotOwned(this, false);
         MediaLibrary.clearSlotOwned(this, true);
         try {

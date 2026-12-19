@@ -1652,7 +1652,7 @@ public class AudioHostService extends Service {
             }
             MediaMetadata md = new MediaMetadata.Builder()
                     .putString(MediaMetadata.METADATA_KEY_TITLE, title)
-                    .putString(MediaMetadata.METADATA_KEY_ARTIST, "留影")
+                    .putString(MediaMetadata.METADATA_KEY_ARTIST, "流影")
                     .putString(MediaMetadata.METADATA_KEY_ALBUM, album)
                     .putLong(MediaMetadata.METADATA_KEY_DURATION, Math.max(0, dur))
                     .build();
@@ -1702,7 +1702,7 @@ public class AudioHostService extends Service {
         String title = hasTrack ? PlaybackState.label(this, player.name) : "壁纸音频";
         String sub;
         if (hasTrack) {
-            sub = (playing ? "正在播放" : "已暂停") + " · 留影";
+            sub = (playing ? "正在播放" : "已暂停") + " · 流影";
             try {
                 PlaylistStore.Playlist pl = PlaylistStore.slotPlaylist(this, PlaylistStore.SCENE_PLAYER);
                 if (pl != null) {

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- 应用名：留影——取「留住光影」之意，画面留在桌面与锁屏上 -->
-    <string name="app_name">留影</string>
+    <!-- 应用名：流影——取「流动的光影」之意，画面流淌在桌面与锁屏上 -->
+    <string name="app_name">流影</string>
 
     <!-- 三套壁纸在系统壁纸列表里显示的名字 -->
     <string name="name_video">视频壁纸</string>
