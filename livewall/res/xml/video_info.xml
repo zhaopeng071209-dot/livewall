@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    动态壁纸声明文件。
+    ★ android:thumbnail 必须是「位图」资源，不能是 adaptive-icon 的 XML。
+      小米 HyperOS 会调用 WallpaperInfo.loadThumbnail() 取缩略图，
+      拿到自适应图标时返回 null，导致：
+        · 系统壁纸列表里看不到本应用
+        · 预览页启动后立刻退出（表现为「点了没反应」）
+      ColorOS 对此较宽松，所以一加能正常显示 —— 这是机型差异的根源。
+      现在改用 drawable-*dpi/wallpaper_thumb.png 真实位图。
+-->
+<wallpaper xmlns:android="http://schemas.android.com/apk/res/android"
+    android:thumbnail="@drawable/video_thumb"
+    android:description="@string/desc_video"
+    android:supportsMultipleDisplays="true" />

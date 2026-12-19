@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 同 video_info.xml：thumbnail 必须是真实位图资源 -->
+<wallpaper xmlns:android="http://schemas.android.com/apk/res/android"
+    android:thumbnail="@drawable/gif_thumb"
+    android:description="@string/desc_gif"
+    android:supportsMultipleDisplays="true" />

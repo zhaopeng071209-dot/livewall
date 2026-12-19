@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 应用名：留影——取「留住光影」之意，画面留在桌面与锁屏上 -->
+    <string name="app_name">留影</string>
+
+    <!-- 三套壁纸在系统壁纸列表里显示的名字 -->
+    <string name="name_video">视频壁纸</string>
+    <string name="name_gif">动图壁纸</string>
+
+    <!-- 系统壁纸选择器里的描述 -->
+    <string name="desc_video">播放你自己导入的视频作为动态壁纸</string>
+    <string name="desc_gif">播放你导入的 GIF / 动态 WebP / 实况照片</string>
+
+</resources>

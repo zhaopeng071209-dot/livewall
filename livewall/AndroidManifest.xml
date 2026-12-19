@@ -1,0 +1,229 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.baba.livewall"
+    android:versionCode="346"
+    android:versionName="3.40.6">
+
+    <!--
+        ============================================================
+        权限声明说明
+        ============================================================
+
+        本应用仅声明运行所必需的自定义权限，具体说明如下。
+
+        通知（POST_NOTIFICATIONS）为 Android 13 及以上版本的系统运行时权限，
+        用户可自主拒绝；拒绝后后台音频播放不受影响，仅通知栏不显示媒体控制按钮。
+
+        读取用户选择的视频、图片与音频文件，通过系统文件选择器
+        （ACTION_GET_CONTENT / ACTION_OPEN_DOCUMENT）完成，由系统在单次授权范围内
+        临时授予对应 Uri 的读取权限，因此不声明 READ_EXTERNAL_STORAGE、
+        READ_MEDIA_IMAGES、READ_MEDIA_VIDEO、READ_MEDIA_AUDIO 等存储类权限。
+
+        BIND_WALLPAPER 为 signature 级权限，由系统在声明动态壁纸服务的
+        service 节点上自动授予，不在 uses-permission 中声明。
+
+        SET_WALLPAPER 用于写入静态壁纸。本应用以动态壁纸方式实现壁纸功能，
+        不涉及静态壁纸写入，因此不声明该权限。
+
+        无障碍服务（AccessibilityService）与壁纸渲染、音频播放均无关，
+        本应用不声明、不申请该服务。
+
+        桌面壁纸与锁屏壁纸可指向同一 WallpaperService 组件（mWhich 为 1+2 或 3），
+        应用在运行时依据锁屏状态选择对应素材、旋转角度与填充方式，
+        两个槽位的内容与显示方向相互独立。
+    -->
+
+    <uses-feature
+        android:name="android.software.live_wallpaper"
+        android:required="true" />
+
+    <!--
+        音频宿主前台服务（type=mediaPlayback）：桌面壁纸指向其他应用时，
+        继续以该服务播放素材库中的本地音频。
+        FOREGROUND_SERVICE 与 FOREGROUND_SERVICE_MEDIA_PLAYBACK 均为 normal 级权限，
+        安装即授予，运行时不会弹出授权框。
+    -->
+    <!--
+        链接导入（B 站 / 快手 / 微博 / 小红书 / 直链）需要联网下载素材，
+        平台账号登录用官方网页完成，因此声明 INTERNET。
+        所有请求统一走 https，明文流量仍保持关闭（usesCleartextTraffic=false）。
+    -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+
+    <!--
+        通知（Android 13 起为运行时权限）：前台服务运行期间会在通知栏显示一条常驻通知。
+        用户可在系统设置中授予或拒绝；拒绝后前台服务与音频播放均正常，
+        仅通知栏不显示媒体控制按钮。
+    -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+    <!-- 开机 / 本应用升级后把音频宿主拉回来（普通权限，安装即得） -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+
+    <!--
+        悬浮播放球：SYSTEM_ALERT_WINDOW 是 special permission，
+        必须由用户在系统「显示在其他应用上层」里手动授权，普通运行时权限流程拿不到。
+        只在用户主动打开开关时才请求，关闭开关即停服务。
+    -->
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+
+    <uses-sdk
+        android:minSdkVersion="24"
+        android:targetSdkVersion="35" />
+
+    <application
+        android:allowBackup="false"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:theme="@style/AppTheme"
+        android:hardwareAccelerated="true"
+        android:usesCleartextTraffic="false">
+
+        <!-- ============ 设置界面（App 列表入口） ============ -->
+        <activity
+            android:name=".SettingsActivity"
+            android:exported="true"
+            android:label="@string/app_name"
+            android:configChanges="orientation|screenSize|keyboardHidden">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <!-- 外部「用其他应用打开 / 分享」直接导入：QQ、微信、文件管理器发来的视频/音频/动图 -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="video/*" />
+                <data android:mimeType="audio/*" />
+                <data android:mimeType="image/*" />
+                <data android:mimeType="application/octet-stream" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="content" />
+                <data android:mimeType="video/*" />
+                <data android:mimeType="audio/*" />
+                <data android:mimeType="image/*" />
+            </intent-filter>
+        </activity>
+
+        <!-- 自检页：排查素材读取问题，从桌面图标长按或用 am 启动 -->
+        <activity
+            android:name=".DiagActivity"
+            android:exported="false"
+            android:label="素材自检" />
+
+        <!-- 平台账号登录页：官方网页登录，只保存 Cookie -->
+        <activity
+            android:name=".AccountLoginActivity"
+            android:exported="false"
+            android:label="平台账号登录"
+            android:configChanges="orientation|screenSize|keyboardHidden" />
+
+        <!--
+            构图页：点素材的「使用」之后进来。
+            在这里可以自由拖动/缩放/旋转画面，也可以什么都不动直接设为壁纸。
+            exported=false：只由本 App 内部拉起，外部调不到。
+        -->
+        <activity
+            android:name=".CompositionActivity"
+            android:exported="false"
+            android:label="构图位置"
+            android:theme="@style/AppTheme" />
+
+        <!--
+            ============ 动态壁纸 1：视频 ============
+            仅声明动态壁纸运行所需的必需属性；额外的进程与前台服务配置
+            会影响部分定制系统对壁纸描述信息的读取，导致预览页异常退出。
+
+            android:process=":wallpaper"：将壁纸渲染放入独立进程，
+            避免主界面所在进程被系统冻结时中断壁纸绘制。
+        -->
+        <service
+            android:name=".VideoWallpaperService"
+            android:process=":wallpaper"
+            android:label="@string/name_video"
+            android:description="@string/desc_video"
+            android:exported="true"
+            android:permission="android.permission.BIND_WALLPAPER">
+            <intent-filter>
+                <action android:name="android.service.wallpaper.WallpaperService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.service.wallpaper"
+                android:resource="@xml/video_info" />
+        </service>
+
+        <!-- ============ 动态壁纸 2：动图 ============ -->
+        <service
+            android:name=".GifWallpaperService"
+            android:process=":wallpaper"
+            android:label="@string/name_gif"
+            android:description="@string/desc_gif"
+            android:exported="true"
+            android:permission="android.permission.BIND_WALLPAPER">
+            <intent-filter>
+                <action android:name="android.service.wallpaper.WallpaperService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.service.wallpaper"
+                android:resource="@xml/gif_info" />
+        </service>
+
+        <!--
+            音频不是独立壁纸组件（那样会顶掉视频壁纸），
+            它挂在上面的视频 / 动图服务里当音轨，同进程同时出声。
+        -->
+
+        <!--
+            ============ 音频宿主（唯一的本地音频出口） ============
+            本地音频统一由主进程的前台服务播放，不依赖壁纸服务所在进程，
+            因此壁纸切换为系统静态壁纸或其他壁纸时，音频仍可正常播放。
+            foregroundServiceType=mediaPlayback 为 Android 14 及以上版本的强制要求，
+            须与 FOREGROUND_SERVICE_MEDIA_PLAYBACK 权限成对声明。
+            仅在背景音乐开启或播放器启用时启动，两者均已关闭时自行停止。
+        -->
+        <service
+            android:name=".AudioHostService"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback" />
+
+        <!--
+            悬浮播放球：主进程的 overlay 服务（非 Activity，避免影响前台状态判断）。
+            未授予 SYSTEM_ALERT_WINDOW 时在 onCreate 中直接停止，不影响应用其他功能。
+        -->
+        <service
+            android:name=".FloatingPlayerService"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback" />
+
+        <!--
+            开机与升级后自启音频宿主：应用升级会终止主进程及其前台服务，
+            监听 MY_PACKAGE_REPLACED 以便升级完成后自动恢复音频播放。
+            仅恢复音频宿主与悬浮球，壁纸由系统 WallpaperService 负责恢复。
+        -->
+        <receiver
+            android:name=".BootReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+
+</application>
+</manifest>
+
+
+
+
+
+
+
+
+
+
+
