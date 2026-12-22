@@ -10,8 +10,12 @@
 
 ## 下载
 
-见 [Releases](../../releases) —— 最新版本 v3.40.6。
+见 [Releases](https://github.com/zhaopeng071209-dot/livewall/releases) —— 最新版本 v3.40.6。
 
 ## 源码
 
 源码与构建说明见 [livewall/](livewall/) 目录。
+
+## 许可证
+
+[Apache License 2.0](LICENSE)（可自由使用、修改、分发，含商业用途）。
